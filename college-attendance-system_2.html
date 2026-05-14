@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack – College Attendance Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --card: #151e30;
+      --border: #1e2d45;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --accent3: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --font-mono: 'Space Mono', monospace;
+      --font-sans: 'Syne', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BG ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,14,26,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent);
+      letter-spacing: 2px;
+    }
+    .logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      transition: opacity 0.2s;
+    }
+    .nav-btn:hover { opacity: 0.85; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      padding: 4rem 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      gap: 4rem;
+    }
+    .hero-left { flex: 1; }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      color: var(--accent);
+      padding: 0.3rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+    }
+    .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0099bb);
+      color: #000;
+      border: none;
+      padding: 0.85rem 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0,212,255,0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* stats strip */
+    .stats-strip {
+      display: flex; gap: 2.5rem; margin-top: 3rem; flex-wrap: wrap;
+    }
+    .stat { }
+    .stat-num {
+      font-size: 2rem; font-weight: 800;
+      color: var(--accent); font-family: var(--font-mono);
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* hero right — live demo card */
+    .hero-right {
+      flex: 1;
+      position: relative;
+    }
+    .demo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+    .demo-titlebar {
+      background: var(--surface);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #10b981; }
+    .demo-title {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-left: 0.5rem;
+    }
+    .demo-body { padding: 1.5rem; }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 3vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 600px;
+    }
+    .divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      margin: 1.5rem 0;
+    }
+
+    /* ── FEATURE GRID ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s;
+    }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feat-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+    .feat-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .feat-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ── INTERACTIVE ATTENDANCE DEMO ── */
+    .demo-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .demo-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    @media(max-width:900px) { .demo-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    .panel-header {
+      background: var(--surface);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .panel-body { padding: 1.5rem; }
+
+    /* form elements */
+    .form-row { margin-bottom: 1rem; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+      font-family: var(--font-mono);
+    }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    select option { background: var(--bg); }
+
+    /* student list */
+    .student-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .student-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .student-row:hover { border-color: var(--accent); }
+    .student-info { display: flex; align-items: center; gap: 0.75rem; }
+    .avatar {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; color: #fff;
+    }
+    .s-name { font-size: 0.9rem; font-weight: 600; }
+    .s-id { font-size: 0.72rem; color: var(--muted); font-family: var(--font-mono); }
+    .toggle-btns { display: flex; gap: 0.4rem; }
+    .toggle-btn {
+      padding: 0.3rem 0.8rem;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .toggle-btn.present.active { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
+    .toggle-btn.absent.active  { background: var(--red);   border-color: var(--red);   color: #fff; font-weight: 700; }
+    .toggle-btn:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #0099bb);
+      color: #000;
+      border: none;
+      padding: 0.9rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 1.5rem;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .submit-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* SMS log */
+    .sms-log { display: flex; flex-direction: column; gap: 0.75rem; min-height: 200px; }
+    .sms-entry {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent3);
+      padding: 0.85rem 1rem;
+      animation: slideIn 0.4s ease;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .sms-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+    .sms-to { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent3); }
+    .sms-time { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); }
+    .sms-msg { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+    .sms-status {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--green);
+      margin-top: 0.35rem;
+    }
+    .sms-empty { color: var(--muted); font-size: 0.85rem; font-family: var(--font-mono); padding: 1rem 0; }
+
+    /* ── DB SCHEMA ── */
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .table-header {
+      background: linear-gradient(135deg, var(--accent2), #4c1d95);
+      padding: 0.85rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .table-header .tbl-icon { font-size: 1rem; }
+    .table-body { padding: 0; }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .field-row:last-child { border-bottom: none; }
+    .field-name { color: var(--text); }
+    .field-name.pk { color: var(--accent3); }
+    .field-name.fk { color: var(--accent); }
+    .field-type { color: var(--muted); font-size: 0.72rem; }
+    .field-badge {
+      font-size: 0.6rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 2px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .badge-pk { background: rgba(245,158,11,0.2); color: var(--accent3); }
+    .badge-fk { background: rgba(0,212,255,0.15); color: var(--accent); }
+    .badge-nn { background: rgba(16,185,129,0.15); color: var(--green); }
+
+    /* ── SQL QUERIES ── */
+    .query-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.5rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .tab-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+    .tab-btn:not(.active):hover { border-color: var(--accent); color: var(--accent); }
+    .query-display {
+      margin-top: 1rem;
+      background: #000;
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: auto;
+    }
+    .query-display pre {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.8;
+      white-space: pre;
+    }
+    .kw  { color: #ff7b72; }
+    .tb  { color: #79c0ff; }
+    .val { color: #a5d6ff; }
+    .fn  { color: var(--accent3); }
+    .cm  { color: var(--muted); }
+    .str { color: #7ee787; }
+    .copy-btn {
+      position: absolute;
+      top: 1rem; right: 1rem;
+      background: var(--border);
+      border: none;
+      color: var(--muted);
+      padding: 0.3rem 0.8rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .copy-btn:hover { background: var(--accent); color: #000; }
+
+    /* ── FLOW DIAGRAM ── */
+    .flow-container {
+      margin-top: 3rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 3rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 110px;
+    }
+    .flow-box {
+      width: 90px; height: 90px;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 0.25rem;
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      text-align: center;
+      letter-spacing: 0.5px;
+      color: #000;
+      font-weight: 700;
+    }
+    .flow-box .ficon { font-size: 1.8rem; }
+    .fb1 { background: var(--accent); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+    .fb2 { background: var(--accent2); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); color: #fff; }
+    .fb3 { background: var(--accent3); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+    .fb4 { background: var(--green); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+    .fb5 { background: #ec4899; clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); }
+    .flow-label { font-size: 0.68rem; color: var(--muted); text-align: center; font-family: var(--font-mono); }
+    .flow-arrow {
+      font-size: 1.5rem;
+      color: var(--accent);
+      margin-top: 1.5rem;
+      opacity: 0.6;
+    }
+
+    /* ── TECH STACK ── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .tech-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .tech-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .tech-icon { font-size: 2rem; }
+    .tech-name { font-weight: 700; font-size: 0.95rem; }
+    .tech-role { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── CHARTS / ANALYTICS ── */
+    .chart-area {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .chart-title { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 0.6rem; height: 120px; }
+    .bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex: 1; }
+    .bar {
+      width: 100%; border-radius: 2px 2px 0 0;
+      background: linear-gradient(180deg, var(--accent), rgba(0,212,255,0.4));
+      transition: height 0.6s ease;
+    }
+    .bar-label { font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); }
+    .bar-val { font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .footer-logo { font-family: var(--font-mono); font-size: 1.2rem; color: var(--accent); letter-spacing: 3px; margin-bottom: 1rem; }
+    .footer-sub { color: var(--muted); font-size: 0.85rem; line-height: 1.7; max-width: 500px; margin: 0 auto 1.5rem; }
+    .footer-badges { display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.3rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+    }
+    .footer-copy { margin-top: 2rem; color: var(--muted); font-size: 0.75rem; font-family: var(--font-mono); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--green);
+      color: #000;
+      padding: 0.85rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 999;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s ease;
+      clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media(max-width:900px) {
+      .hero { flex-direction: column; padding-top: 3rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">EDU<span>TRACK</span></div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#database">Database</a></li>
+    <li><a href="#queries">SQL</a></li>
+    <li><a href="#stack">Tech Stack</a></li>
+  </ul>
+  <button class="nav-btn" onclick="scrollToDemo()">▶ LIVE DEMO</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">COLLEGE MANAGEMENT SYSTEM</div>
+    <h1>Smart<br/><span class="highlight">Attendance</span><br/>Tracking</h1>
+    <p>A full-stack MySQL-powered system that automates student attendance for college classes. When a teacher marks absences, the system instantly triggers SMS alerts to absent students' registered mobile numbers.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="scrollToDemo()">▶ LIVE DEMO</button>
+      <button class="btn-outline" onclick="scrollToSchema()">DATABASE SCHEMA</button>
+    </div>
+    <div class="stats-strip">
+      <div class="stat">
+        <div class="stat-num">6</div>
+        <div class="stat-label">MySQL Tables</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">SMS</div>
+        <div class="stat-label">Auto Alerts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">Real-time</div>
+        <div class="stat-label">Data Sync</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="demo-card">
+      <div class="demo-titlebar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <span class="demo-title">mysql> attendance_system</span>
+      </div>
+      <div class="demo-body">
+        <pre style="font-family:var(--font-mono);font-size:0.8rem;line-height:1.8;color:var(--muted)"><span style="color:var(--accent)">mysql></span> <span style="color:#ff7b72">SELECT</span> s.name, a.status, a.date
+       <span style="color:#ff7b72">FROM</span> attendance a
+       <span style="color:#ff7b72">JOIN</span> students s <span style="color:#ff7b72">ON</span> a.student_id = s.id
+       <span style="color:#ff7b72">WHERE</span> a.status = <span style="color:#7ee787">'absent'</span>
+       <span style="color:#ff7b72">AND</span> a.date = <span style="color:#7ee787">CURDATE()</span>;
+
+<span style="color:var(--muted)">+-------------------+--------+------------+
+| name              | status | date       |
++-------------------+--------+------------+</span>
+<span style="color:var(--red)">| Ahmed Khan        | absent | 2026-05-12 |
+| Sara Malik        | absent | 2026-05-12 |</span>
+<span style="color:var(--muted)">+-------------------+--------+------------+
+2 rows in set (0.003 sec)</span>
+
+<span style="color:var(--green)">→ SMS sent to +92-300-1234567</span>
+<span style="color:var(--green)">→ SMS sent to +92-321-9876543</span></pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag">// FEATURES</div>
+  <div class="section-title">Everything You Need</div>
+  <div class="divider"></div>
+  <p class="section-sub">Designed for real college use — from classroom roll-call to automated parent/student notifications, all backed by a relational MySQL database.</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">MySQL Database Backend</div>
+      <div class="feat-desc">Normalized relational schema with 6 tables: Students, Teachers, Courses, Classes, Attendance, and SMS_Logs. Foreign keys enforce referential integrity.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">📱</div>
+      <div class="feat-title">Auto SMS on Absence</div>
+      <div class="feat-desc">When a teacher submits attendance, the system queries absent students and fires SMS messages to their registered mobile numbers via an API trigger.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🎓</div>
+      <div class="feat-title">Teacher Dashboard</div>
+      <div class="feat-desc">Teachers select their class and subject, mark each student Present or Absent, and submit in one click — the database handles the rest instantly.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">📈</div>
+      <div class="feat-title">Attendance Analytics</div>
+      <div class="feat-desc">Real-time reports showing per-student attendance percentage, per-subject stats, low-attendance flags, and historical trends pulled from MySQL.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🔐</div>
+      <div class="feat-title">Role-Based Access</div>
+      <div class="feat-desc">Separate logins for Admins, Teachers, and Students. Each role sees only relevant data — enforced via session checks and SQL query filters.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">📋</div>
+      <div class="feat-title">Stored Procedures & Triggers</div>
+      <div class="feat-desc">MySQL triggers fire automatically on INSERT to attendance table to log SMS events. Stored procedures handle batch reports and percentage calculations.</div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<div class="demo-section" id="demo">
+  <div class="demo-wrapper">
+    <div class="section-tag">// INTERACTIVE DEMO</div>
+    <div class="section-title">Mark Attendance Live</div>
+    <div class="divider"></div>
+    <p class="section-sub">Select a class, mark each student as Present or Absent, then submit. Absent students will receive SMS notifications (simulated below).</p>
+
+    <div class="demo-grid">
+      <!-- LEFT: Attendance Form -->
+      <div class="panel">
+        <div class="panel-header">📋 ATTENDANCE FORM — TEACHER PANEL</div>
+        <div class="panel-body">
+          <div class="form-row">
+            <label>Department</label>
+            <select id="dept" onchange="loadSubjects()">
+              <option value="cs">Computer Science</option>
+              <option value="ee">Electrical Engineering</option>
+              <option value="ba">Business Administration</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Subject</label>
+            <select id="subj">
+              <option value="DB101">DB101 — Database Systems</option>
+              <option value="OS202">OS202 — Operating Systems</option>
+              <option value="NET303">NET303 — Computer Networks</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Date</label>
+            <input type="date" id="attDate"/>
+          </div>
+          <div style="margin:1.2rem 0 0.6rem; font-family:var(--font-mono); font-size:0.72rem; color:var(--muted); letter-spacing:1px; text-transform:uppercase;">Students</div>
+          <div class="student-list" id="studentList"></div>
+          <button class="submit-btn" onclick="submitAttendance()">SUBMIT ATTENDANCE → SEND SMS</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: SMS Log + Chart -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div class="panel">
+          <div class="panel-header">📨 SMS NOTIFICATION LOG</div>
+          <div class="panel-body">
+            <div class="sms-log" id="smsLog">
+              <div class="sms-empty">// No messages sent yet. Submit attendance to trigger SMS alerts.</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">📊 ATTENDANCE STATS — THIS WEEK</div>
+          <div class="panel-body">
+            <div class="chart-title">// Daily present/absent counts</div>
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASE SCHEMA -->
+<section id="database">
+  <div class="section-tag">// DATABASE DESIGN</div>
+  <div class="section-title">MySQL Schema</div>
+  <div class="divider"></div>
+  <p class="section-sub">A normalized relational database with primary keys, foreign keys, and indexes for fast attendance queries across thousands of records.</p>
+
+  <div class="schema-grid">
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">👤</span> students</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">student_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name">reg_number <span class="field-badge badge-nn">NN</span></span><span class="field-type">VARCHAR(20)</span></div>
+        <div class="field-row"><span class="field-name">full_name</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="field-name">mobile_number</span><span class="field-type">VARCHAR(15)</span></div>
+        <div class="field-row"><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="field-name fk">dept_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name">semester</span><span class="field-type">TINYINT</span></div>
+        <div class="field-row"><span class="field-name">created_at</span><span class="field-type">TIMESTAMP</span></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">🧑‍🏫</span> teachers</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">teacher_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name">employee_code</span><span class="field-type">VARCHAR(20)</span></div>
+        <div class="field-row"><span class="field-name">full_name</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="field-name">email</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="field-name fk">dept_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name">password_hash</span><span class="field-type">VARCHAR(255)</span></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">📚</span> courses</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">course_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name">course_code <span class="field-badge badge-nn">NN</span></span><span class="field-type">VARCHAR(10)</span></div>
+        <div class="field-row"><span class="field-name">course_name</span><span class="field-type">VARCHAR(150)</span></div>
+        <div class="field-row"><span class="field-name">credit_hours</span><span class="field-type">TINYINT</span></div>
+        <div class="field-row"><span class="field-name fk">dept_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name fk">teacher_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">✅</span> attendance</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">att_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name fk">student_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name fk">course_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name fk">teacher_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name">att_date <span class="field-badge badge-nn">NN</span></span><span class="field-type">DATE</span></div>
+        <div class="field-row"><span class="field-name">status</span><span class="field-type">ENUM('present','absent','late')</span></div>
+        <div class="field-row"><span class="field-name">marked_at</span><span class="field-type">TIMESTAMP</span></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">📨</span> sms_logs</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">log_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name fk">student_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name fk">att_id <span class="field-badge badge-fk">FK</span></span><span class="field-type">INT</span></div>
+        <div class="field-row"><span class="field-name">mobile_to</span><span class="field-type">VARCHAR(15)</span></div>
+        <div class="field-row"><span class="field-name">message_text</span><span class="field-type">TEXT</span></div>
+        <div class="field-row"><span class="field-name">status</span><span class="field-type">ENUM('sent','failed','pending')</span></div>
+        <div class="field-row"><span class="field-name">sent_at</span><span class="field-type">TIMESTAMP</span></div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><span class="tbl-icon">🏛️</span> departments</div>
+      <div class="table-body">
+        <div class="field-row"><span class="field-name pk">dept_id <span class="field-badge badge-pk">PK</span></span><span class="field-type">INT AUTO_INCREMENT</span></div>
+        <div class="field-row"><span class="field-name">dept_code</span><span class="field-type">VARCHAR(10)</span></div>
+        <div class="field-row"><span class="field-name">dept_name</span><span class="field-type">VARCHAR(100)</span></div>
+        <div class="field-row"><span class="field-name">hod_name</span><span class="field-type">VARCHAR(100)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ER FLOW -->
+  <div style="margin-top:3rem;">
+    <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--muted);margin-bottom:1rem;letter-spacing:1px;">// SYSTEM FLOW</div>
+    <div class="flow-container">
+      <div class="flow-step">
+        <div class="flow-box fb1"><span class="ficon">🧑‍🏫</span>TEACHER<br/>LOGIN</div>
+        <div class="flow-label">Auth verified<br/>by DB</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-box fb2"><span class="ficon">📋</span>SELECT<br/>CLASS</div>
+        <div class="flow-label">Query students<br/>by course</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-box fb3"><span class="ficon">✅</span>MARK<br/>ATTEND.</div>
+        <div class="flow-label">INSERT into<br/>attendance</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-box fb4"><span class="ficon">🔍</span>QUERY<br/>ABSENTS</div>
+        <div class="flow-label">SELECT WHERE<br/>status='absent'</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="flow-box fb5"><span class="ficon">📱</span>SEND<br/>SMS</div>
+        <div class="flow-label">Log to<br/>sms_logs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SQL QUERIES -->
+<section id="queries" style="background:var(--surface);max-width:100%;padding:5rem 0;">
+  <div style="max-width:1400px;margin:0 auto;padding:0 2rem;">
+    <div class="section-tag">// SQL QUERIES</div>
+    <div class="section-title">Key MySQL Operations</div>
+    <div class="divider"></div>
+    <p class="section-sub">Core queries powering the system — from schema creation to real-time absence alerts and attendance percentage reports.</p>
+
+    <div class="query-tabs">
+      <button class="tab-btn active" onclick="showQuery('create')">CREATE TABLES</button>
+      <button class="tab-btn" onclick="showQuery('insert')">INSERT ATTENDANCE</button>
+      <button class="tab-btn" onclick="showQuery('absent')">GET ABSENTS</button>
+      <button class="tab-btn" onclick="showQuery('percent')">ATTENDANCE %</button>
+      <button class="tab-btn" onclick="showQuery('trigger')">SMS TRIGGER</button>
+    </div>
+
+    <div class="query-display">
+      <button class="copy-btn" onclick="copyQuery()">COPY</button>
+      <pre id="queryCode"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="section-tag">// TECHNOLOGY STACK</div>
+  <div class="section-title">Built With</div>
+  <div class="divider"></div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-icon">🐬</div>
+      <div><div class="tech-name">MySQL 8.0</div><div class="tech-role">Primary Database Engine</div></div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🐘</div>
+      <div><div class="tech-name">PHP 8.2</div><div class="tech-role">Backend Server Language</div></div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🌐</div>
+      <div><div class="tech-name">HTML5 / CSS3</div><div class="tech-role">Frontend Interface</div></div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">⚡</div>
+      <div><div class="tech-name">JavaScript (ES6)</div><div class="tech-role">Dynamic UI & AJAX</div></div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">📨</div>
+      <div><div class="tech-name">Twilio / SMS API</div><div class="tech-role">SMS Gateway Service</div></div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🖥️</div>
+      <div><div class="tech-name">Apache / XAMPP</div><div class="tech-role">Local Development Server</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">EDUTRACK</div>
+  <p class="footer-sub">College Attendance Management System — a MySQL database project demonstrating relational schema design, automated SMS notifications, and real-time academic reporting.</p>
+  <div class="footer-badges">
+    <span class="badge">MySQL</span>
+    <span class="badge">PHP</span>
+    <span class="badge">JavaScript</span>
+    <span class="badge">SMS API</span>
+    <span class="badge">REST API</span>
+    <span class="badge">Triggers</span>
+    <span class="badge">Stored Procedures</span>
+  </div>
+  <div class="footer-copy">© 2026 EduTrack — College Database Systems Project</div>
+</footer>
+
+<div class="toast" id="toast">✓ Attendance submitted & SMS alerts sent!</div>
+
+<script>
+  // ── Init date ──
+  document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+
+  // ── Notification number (all SMS go here) ──
+  const NOTIFY_NUMBER = '+91-8951069414';
+
+  // ── Student data ──
+  const studentDB = {
+    cs: [
+      { id:'CS-2021-001', name:'Ahmed Khan',    phone: NOTIFY_NUMBER, initials:'AK' },
+      { id:'CS-2021-002', name:'Sara Malik',    phone: NOTIFY_NUMBER, initials:'SM' },
+      { id:'CS-2021-003', name:'Usman Ali',     phone: NOTIFY_NUMBER, initials:'UA' },
+      { id:'CS-2021-004', name:'Ayesha Riaz',   phone: NOTIFY_NUMBER, initials:'AR' },
+      { id:'CS-2021-005', name:'Bilal Sheikh',  phone: NOTIFY_NUMBER, initials:'BS' },
+    ],
+    ee: [
+      { id:'EE-2021-001', name:'Hassan Noor',   phone: NOTIFY_NUMBER, initials:'HN' },
+      { id:'EE-2021-002', name:'Zainab Iqbal',  phone: NOTIFY_NUMBER, initials:'ZI' },
+      { id:'EE-2021-003', name:'Tariq Mehmood', phone: NOTIFY_NUMBER, initials:'TM' },
+      { id:'EE-2021-004', name:'Nadia Butt',    phone: NOTIFY_NUMBER, initials:'NB' },
+    ],
+    ba: [
+      { id:'BA-2021-001', name:'Hamza Rauf',    phone: NOTIFY_NUMBER, initials:'HR' },
+      { id:'BA-2021-002', name:'Fatima Shah',   phone: NOTIFY_NUMBER, initials:'FS' },
+      { id:'BA-2021-003', name:'Omar Farooq',   phone: NOTIFY_NUMBER, initials:'OF' },
+    ],
+  };
+
+  let attendance = {};
+
+  function loadSubjects() {
+    const dept = document.getElementById('dept').value;
+    const opts = {
+      cs: ['<option value="DB101">DB101 — Database Systems</option><option value="OS202">OS202 — Operating Systems</option><option value="NET303">NET303 — Computer Networks</option>'],
+      ee: ['<option value="EL101">EL101 — Circuit Analysis</option><option value="DLD202">DLD202 — Digital Logic Design</option>'],
+      ba: ['<option value="MG101">MG101 — Management Principles</option><option value="AC202">AC202 — Accounting</option>'],
+    };
+    document.getElementById('subj').innerHTML = opts[dept];
+    renderStudents();
+  }
+
+  function renderStudents() {
+    const dept = document.getElementById('dept').value;
+    const students = studentDB[dept];
+    attendance = {};
+    students.forEach(s => attendance[s.id] = 'present');
+
+    const list = document.getElementById('studentList');
+    list.innerHTML = students.map(s => `
+      <div class="student-row" id="row-${s.id.replace(/-/g,'_')}">
+        <div class="student-info">
+          <div class="avatar">${s.initials}</div>
+          <div>
+            <div class="s-name">${s.name}</div>
+            <div class="s-id">${s.id} · ${s.phone}</div>
+          </div>
+        </div>
+        <div class="toggle-btns">
+          <button class="toggle-btn present active" id="p-${s.id.replace(/-/g,'_')}" onclick="mark('${s.id}','present')">P</button>
+          <button class="toggle-btn absent"          id="a-${s.id.replace(/-/g,'_')}" onclick="mark('${s.id}','absent')">A</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function mark(id, status) {
+    attendance[id] = status;
+    const key = id.replace(/-/g,'_');
+    document.getElementById(`p-${key}`).classList.toggle('active', status === 'present');
+    document.getElementById(`a-${key}`).classList.toggle('active', status === 'absent');
+  }
+
+  function submitAttendance() {
+    const dept     = document.getElementById('dept').value;
+    const subj     = document.getElementById('subj').value;
+    const date     = document.getElementById('attDate').value;
+    const students = studentDB[dept];
+
+    const absent = students.filter(s => attendance[s.id] === 'absent');
+    const log    = document.getElementById('smsLog');
+
+    if (absent.length === 0) {
+      log.innerHTML = '<div class="sms-empty">// All students present — no SMS needed.</div>';
+      showToast('✓ Attendance saved! All students present.');
+      updateChart(students.length, 0);
+      return;
+    }
+
+    log.innerHTML = '';
+    absent.forEach((s, i) => {
+      setTimeout(() => {
+        const time = new Date().toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+        const msg = `[EduTrack ALERT] Dear ${s.name} (${s.id}), you were marked ABSENT in ${subj} on ${date}. Please contact your teacher if this is incorrect. – EduTrack System`;
+        log.innerHTML += `
+          <div class="sms-entry">
+            <div class="sms-header">
+              <span class="sms-to">📱 TO: ${NOTIFY_NUMBER} &nbsp;|&nbsp; Student: ${s.name}</span>
+              <span class="sms-time">${time}</span>
+            </div>
+            <div class="sms-msg">${msg}</div>
+            <div class="sms-status">✓ SENT · Stored in sms_logs · att_id auto-generated</div>
+          </div>`;
+      }, i * 500);
+    });
+
+    updateChart(students.length - absent.length, absent.length);
+    showToast(`✓ ${absent.length} SMS sent to ${NOTIFY_NUMBER}`);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // ── Bar chart ──
+  const weekData = [
+    { day:'Mon', p:28, a:4 },
+    { day:'Tue', p:30, a:2 },
+    { day:'Wed', p:25, a:7 },
+    { day:'Thu', p:31, a:1 },
+    { day:'Fri', p:27, a:5 },
+  ];
+
+  function updateChart(present, absent) {
+    const today = new Date().getDay();
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const todayName = dayNames[today];
+    const idx = weekData.findIndex(d => d.day === todayName);
+    if (idx >= 0) { weekData[idx].p = present; weekData[idx].a = absent; }
+    renderChart();
+  }
+
+  function renderChart() {
+    const max = Math.max(...weekData.map(d => d.p + d.a));
+    document.getElementById('barChart').innerHTML = weekData.map(d => `
+      <div class="bar-wrap">
+        <div class="bar-val">${d.p}</div>
+        <div class="bar" style="height:${(d.p/max)*100}px;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.4))"></div>
+        <div class="bar" style="height:${(d.a/max)*60}px;background:linear-gradient(180deg,var(--red),rgba(239,68,68,0.3));margin-top:2px"></div>
+        <div class="bar-label">${d.day}</div>
+      </div>
+    `).join('');
+  }
+
+  // ── SQL Queries ──
+  const queries = {
+    create: `<span class="cm">-- ═══ CREATE DATABASE & TABLES ═══</span>
+
+<span class="kw">CREATE DATABASE</span> college_attendance_db;
+<span class="kw">USE</span> college_attendance_db;
+
+<span class="kw">CREATE TABLE</span> <span class="tb">departments</span> (
+  dept_id    <span class="val">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+  dept_code  <span class="val">VARCHAR</span>(10) <span class="kw">UNIQUE NOT NULL</span>,
+  dept_name  <span class="val">VARCHAR</span>(100) <span class="kw">NOT NULL</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tb">students</span> (
+  student_id    <span class="val">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+  reg_number    <span class="val">VARCHAR</span>(20) <span class="kw">UNIQUE NOT NULL</span>,
+  full_name     <span class="val">VARCHAR</span>(100) <span class="kw">NOT NULL</span>,
+  mobile_number <span class="val">VARCHAR</span>(15) <span class="kw">NOT NULL</span>,
+  email         <span class="val">VARCHAR</span>(100),
+  dept_id       <span class="val">INT</span>,
+  semester      <span class="val">TINYINT</span>,
+  <span class="kw">FOREIGN KEY</span> (dept_id) <span class="kw">REFERENCES</span> <span class="tb">departments</span>(dept_id)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="tb">attendance</span> (
+  att_id     <span class="val">INT</span> <span class="kw">PRIMARY KEY AUTO_INCREMENT</span>,
+  student_id <span class="val">INT</span> <span class="kw">NOT NULL</span>,
+  course_id  <span class="val">INT</span> <span class="kw">NOT NULL</span>,
+  teacher_id <span class="val">INT</span> <span class="kw">NOT NULL</span>,
+  att_date   <span class="val">DATE</span> <span class="kw">NOT NULL</span>,
+  status     <span class="val">ENUM</span>(<span class="str">'present'</span>,<span class="str">'absent'</span>,<span class="str">'late'</span>) <span class="kw">DEFAULT</span> <span class="str">'present'</span>,
+  marked_at  <span class="val">TIMESTAMP</span> <span class="kw">DEFAULT</span> <span class="fn">CURRENT_TIMESTAMP</span>,
+  <span class="kw">FOREIGN KEY</span> (student_id) <span class="kw">REFERENCES</span> <span class="tb">students</span>(student_id),
+  <span class="kw">INDEX</span> idx_date (att_date),
+  <span class="kw">INDEX</span> idx_status (status)
+);`,
+
+    insert: `<span class="cm">-- ═══ INSERT ATTENDANCE RECORDS ═══</span>
+
+<span class="cm">-- Single student mark</span>
+<span class="kw">INSERT INTO</span> <span class="tb">attendance</span>
+  (student_id, course_id, teacher_id, att_date, status)
+<span class="kw">VALUES</span>
+  (101, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'absent'</span>);
+
+<span class="cm">-- Batch insert full class</span>
+<span class="kw">INSERT INTO</span> <span class="tb">attendance</span>
+  (student_id, course_id, teacher_id, att_date, status)
+<span class="kw">VALUES</span>
+  (101, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'present'</span>),
+  (102, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'absent'</span>),
+  (103, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'present'</span>),
+  (104, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'late'</span>),
+  (105, 5, 3, <span class="fn">CURDATE</span>(), <span class="str">'absent'</span>);
+
+<span class="cm">-- Prevent duplicate entries with ON DUPLICATE KEY</span>
+<span class="kw">INSERT INTO</span> <span class="tb">attendance</span> (student_id, course_id, att_date, status)
+<span class="kw">VALUES</span> (101, 5, <span class="fn">CURDATE</span>(), <span class="str">'absent'</span>)
+<span class="kw">ON DUPLICATE KEY UPDATE</span> status = <span class="kw">VALUES</span>(status);`,
+
+    absent: `<span class="cm">-- ═══ FETCH ABSENT STUDENTS WITH PHONE ═══</span>
+
+<span class="kw">SELECT</span>
+  s.student_id,
+  s.full_name,
+  s.mobile_number,
+  c.course_code,
+  c.course_name,
+  a.att_date,
+  a.status
+<span class="kw">FROM</span> <span class="tb">attendance</span> a
+<span class="kw">JOIN</span> <span class="tb">students</span>  s <span class="kw">ON</span> a.student_id = s.student_id
+<span class="kw">JOIN</span> <span class="tb">courses</span>   c <span class="kw">ON</span> a.course_id  = c.course_id
+<span class="kw">WHERE</span>
+  a.status   = <span class="str">'absent'</span>
+  <span class="kw">AND</span> a.att_date = <span class="fn">CURDATE</span>()
+  <span class="kw">AND</span> a.course_id = <span class="val">5</span>
+<span class="kw">ORDER BY</span> s.full_name;
+
+<span class="cm">-- Result feeds into SMS dispatch loop</span>
+<span class="cm">-- Each row → API call → INSERT into sms_logs</span>`,
+
+    percent: `<span class="cm">-- ═══ ATTENDANCE PERCENTAGE PER STUDENT ═══</span>
+
+<span class="kw">SELECT</span>
+  s.reg_number,
+  s.full_name,
+  c.course_code,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total_classes,
+  <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> a.status = <span class="str">'present'</span>
+           <span class="kw">THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>) <span class="kw">AS</span> present_count,
+  <span class="fn">ROUND</span>(
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> a.status = <span class="str">'present'</span>
+             <span class="kw">THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>) * <span class="val">100.0</span>
+    / <span class="fn">COUNT</span>(*), <span class="val">2</span>
+  ) <span class="kw">AS</span> attendance_pct,
+  <span class="kw">CASE WHEN</span>
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> a.status=<span class="str">'present'</span> <span class="kw">THEN</span> <span class="val">1</span> <span class="kw">ELSE</span> <span class="val">0</span> <span class="kw">END</span>)
+    * <span class="val">100.0</span> / <span class="fn">COUNT</span>(*) &lt; <span class="val">75</span>
+  <span class="kw">THEN</span> <span class="str">'⚠ LOW ATTENDANCE'</span>
+  <span class="kw">ELSE</span> <span class="str">'✓ OK'</span>
+  <span class="kw">END</span> <span class="kw">AS</span> flag
+<span class="kw">FROM</span> <span class="tb">attendance</span> a
+<span class="kw">JOIN</span> <span class="tb">students</span> s <span class="kw">ON</span> a.student_id = s.student_id
+<span class="kw">JOIN</span> <span class="tb">courses</span>  c <span class="kw">ON</span> a.course_id  = c.course_id
+<span class="kw">GROUP BY</span> s.student_id, c.course_id
+<span class="kw">ORDER BY</span> attendance_pct <span class="kw">ASC</span>;`,
+
+    trigger: `<span class="cm">-- ═══ MYSQL TRIGGER: AUTO-LOG SMS ON ABSENCE ═══</span>
+
+<span class="kw">DELIMITER</span> $$
+
+<span class="kw">CREATE TRIGGER</span> <span class="fn">after_absence_insert</span>
+<span class="kw">AFTER INSERT ON</span> <span class="tb">attendance</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">DECLARE</span> v_mobile  <span class="val">VARCHAR</span>(15);
+  <span class="kw">DECLARE</span> v_name    <span class="val">VARCHAR</span>(100);
+  <span class="kw">DECLARE</span> v_course  <span class="val">VARCHAR</span>(150);
+  <span class="kw">DECLARE</span> v_message <span class="val">TEXT</span>;
+
+  <span class="kw">IF</span> NEW.status = <span class="str">'absent'</span> <span class="kw">THEN</span>
+
+    <span class="cm">-- Fetch student & course details</span>
+    <span class="kw">SELECT</span> s.mobile_number, s.full_name, c.course_name
+    <span class="kw">INTO</span>   v_mobile, v_name, v_course
+    <span class="kw">FROM</span>   <span class="tb">students</span> s
+    <span class="kw">JOIN</span>   <span class="tb">courses</span>  c <span class="kw">ON</span> c.course_id = NEW.course_id
+    <span class="kw">WHERE</span>  s.student_id = NEW.student_id;
+
+    <span class="cm">-- Build message</span>
+    <span class="kw">SET</span> v_message = <span class="fn">CONCAT</span>(
+      <span class="str">'Dear '</span>, v_name,
+      <span class="str">', you were marked ABSENT in '</span>, v_course,
+      <span class="str">' on '</span>, NEW.att_date,
+      <span class="str">'. Contact teacher if incorrect. -EduTrack'</span>
+    );
+
+    <span class="cm">-- Log to sms_logs (SMS fired by app layer)</span>
+    <span class="kw">INSERT INTO</span> <span class="tb">sms_logs</span>
+      (student_id, att_id, mobile_to, message_text, status)
+    <span class="kw">VALUES</span>
+      (NEW.student_id, NEW.att_id, v_mobile, v_message, <span class="str">'pending'</span>);
+
+  <span class="kw">END IF</span>;
+<span class="kw">END</span>$$
+
+<span class="kw">DELIMITER</span> ;`
+  };
+
+  let activeQuery = 'create';
+
+  function showQuery(key) {
+    activeQuery = key;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('queryCode').innerHTML = queries[key];
+  }
+
+  function copyQuery() {
+    const text = document.getElementById('queryCode').innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'COPIED!';
+      setTimeout(() => btn.textContent = 'COPY', 2000);
+    });
+  }
+
+  function scrollToDemo() {
+    document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function scrollToSchema() {
+    document.getElementById('database').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── Init ──
+  renderStudents();
+  renderChart();
+  showQuery('create');
+</script>
+</body>
+</html>
